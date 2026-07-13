@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wineco & Magnarise AI | Executive Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <style>
+        :root {
+            /* Premium Executive Palette */
+            --bg-app: #f1f5f9; 
+            --bg-gradient: radial-gradient(at 0% 0%, #ffffff 0%, #f1f5f9 50%, #e2e8f0 100%);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-light: #e2e8f0;
+            --border-focus: #cbd5e1;
+            
+            /* Brand & Theme Colors */
+            --brand-primary: #15803d; 
+            --brand-light: #f0fdf4;
+            --brand-glow: rgba(22, 163, 74, 0.15);
+            --alert-red: #dc2626;
+            --alert-red-light: #fef2f2;
+            --alert-glow: rgba(220, 38, 38, 0.12);
+            --warning-amber: #d97706;
+            
+            /* Executive KPI Accent Colors */
+            --accent-sales: #2563eb;      
+            --accent-discount: #7c3aed;   
+            --accent-price: #0d9488;      
+            --accent-avg: #d97706;        
+            --accent-revenue: #059669;    
+            --accent-qty: #ea580c;        
+            --accent-shrink: #e11d48;     
+            --accent-pct: #0284c7;        
+
+            /* Advanced Radius & Shadows */
+            --radius-xl: 24px;
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --shadow-subtle: 0 4px 6px -1px rgba(0, 0, 0, 0.03), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
+            --shadow-premium: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 8px 10px -6px rgba(15, 23, 42, 0.03);
+            --shadow-hover: 0 20px 30px -10px rgba(15, 23, 42, 0.1), 0 10px 15px -5px rgba(15, 23, 42, 0.04);
+            --shadow-card: 0 18px 40px -10px rgba(15, 23, 42, 0.05);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: var(--bg-gradient);
+            background-color: var(--bg-app); 
+            color: var(--text-main); 
+            padding-bottom: 60px;
+            min-height: 100vh;
+            selection-background-color: var(--brand-primary);
+            selection-color: #ffffff;
+        }
+
+        /* --- STICKY GLASS HEADER --- */
+        .top-navbar {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 14px 40px;
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.03);
+        }
+        .brand-logo { display: flex; align-items: center; gap: 16px; }
+        
+        .company-logo {
+            height: 48px; width: auto; border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            object-fit: contain; background: white; padding: 4px;
+            border: 1px solid var(--border-light);
+        }
+        
+        .brand-logo h1 { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: var(--text-main); 
+            border-left: 2px solid var(--border-light); padding-left: 16px; margin-left: 4px;
+            display: flex; align-items: center; gap: 12px;
+        }
+
+        .exec-badge {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            color: #38bdf8;
+            font-size: 10px; font-weight: 800; padding: 4px 10px;
+            border-radius: 20px; letter-spacing: 1px; text-transform: uppercase;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .exec-badge::before {
+            content: ""; width: 6px; height: 6px; background-color: #22c55e;
+            border-radius: 50%; box-shadow: 0 0 8px #22c55e;
+            display: inline-block; animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+
+        /* --- MAIN CONTAINER --- */
+        .container { padding: 0 40px; max-width: 1800px; margin: 30px auto 0; }
+
+        /* --- FILTER PANEL (ĐÃ FIX LỖI Z-INDEX) --- */
+        .filter-panel {
+            position: relative;
+            z-index: 90; 
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 24px 28px; border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-card); margin-bottom: 35px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-top: 4px solid var(--brand-primary); 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .panel-heading {
+            font-size: 16px; font-weight: 800; color: var(--text-main); margin-bottom: 22px;
+            display: flex; align-items: center; justify-content: space-between;
+            transition: margin-bottom 0.3s ease;
+        }
+        
+        .filter-panel.is-collapsed { padding-bottom: 18px; }
+        .filter-panel.is-collapsed .panel-heading { margin-bottom: 0; }
+        .filter-panel.is-collapsed .filter-body { display: none; }
+
+        .btn-toggle, .btn-reset, .btn-export {
+            padding: 9px 18px; border-radius: 10px; font-family: 'Inter', sans-serif;
+            font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s ease;
+            display: flex; align-items: center; gap: 8px; outline: none;
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .btn-toggle {
+            background-color: #ffffff; border: 1px solid var(--border-light); color: var(--text-muted);
+        }
+        .btn-toggle:hover { background-color: #f8fafc; color: var(--text-main); border-color: var(--border-focus); transform: translateY(-1px); }
+
+        .btn-reset {
+            background-color: #ffffff; border: 1px solid rgba(22, 163, 74, 0.3); color: var(--brand-primary);
+        }
+        .btn-reset:hover { background-color: var(--brand-primary); color: #ffffff; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.2); transform: translateY(-1px); }
+
+        .btn-export {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8); border: none; color: #ffffff;
+        }
+        .btn-export:hover { background: linear-gradient(135deg, #1d4ed8, #1e40af); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); transform: translateY(-1px); }
+        .btn-toggle:active, .btn-reset:active, .btn-export:active { transform: scale(0.97); }
+
+        .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+        .filter-group label { display: block; font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        /* --- HIGH PERFORMANCE MULTI-SELECT SEARCH DROPDOWN --- */
+        .premium-select-box { position: relative; width: 100%; }
+        .premium-select-box.active { z-index: 50; }
+
+        .premium-select-trigger {
+            width: 100%; padding: 11px 14px; font-size: 13px; font-weight: 600; color: var(--text-main);
+            background-color: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-md);
+            cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+            transition: all 0.2s ease; user-select: none;
+        }
+        .premium-select-box.active .premium-select-trigger,
+        .premium-select-trigger:hover {
+            background-color: #ffffff; border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px var(--brand-glow);
+        }
+        .premium-select-trigger i { font-size: 11px; color: var(--text-muted); transition: transform 0.25s; }
+        .premium-select-box.active .premium-select-trigger i { transform: rotate(180deg); color: var(--brand-primary); }
+        
+        .premium-select-dropdown {
+            position: absolute; top: calc(100% + 6px); left: 0; width: 100%; max-height: 300px;
+            background: #ffffff; border-radius: var(--radius-md); box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+            border: 1px solid var(--border-light); z-index: 999; display: none; flex-direction: column; overflow: hidden;
+        }
+        .premium-select-box.active .premium-select-dropdown { display: flex; animation: dropdownFade 0.15s ease; }
+        @keyframes dropdownFade { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .premium-select-search { padding: 10px; background: #f8fafc; border-bottom: 1px solid var(--border-light); position: relative; display: flex; align-items: center; }
+        .premium-select-search input {
+            width: 100%; padding: 8px 12px 8px 32px; font-family: 'Inter'; font-size: 12px; font-weight: 600;
+            border: 1px solid var(--border-light); border-radius: 8px; outline: none; background-color: #ffffff; transition: all 0.2s;
+        }
+        .premium-select-search input:focus { border-color: var(--brand-primary); box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.08); }
+        .premium-select-search i { position: absolute; left: 22px; font-size: 12px; color: var(--text-muted); }
+        
+        .premium-select-options { overflow-y: auto; max-height: 240px; padding: 6px; }
+        .premium-select-option {
+            padding: 9px 12px; font-size: 13px; font-weight: 600; color: var(--text-main); border-radius: 8px;
+            cursor: pointer; display: flex; align-items: center; gap: 10px; transition: background 0.15s; user-select: none;
+        }
+        .premium-select-option:hover { background-color: var(--brand-light); color: var(--brand-primary); }
+        .premium-select-option input[type="checkbox"] { accent-color: var(--brand-primary); width: 16px; height: 16px; cursor: pointer; }
+        .premium-select-option.selected { background-color: #dcfce7; color: #166534; font-weight: 700; }
+
+        /* --- EXECUTIVE KPI CARDS & GROUPS --- */
+        .kpi-section-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 15px; font-weight: 800; color: var(--text-main);
+            margin-bottom: 16px; display: flex; align-items: center; gap: 10px;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+
+        .kpi-group-container { margin-bottom: 35px; }
+        
+        .kpi-grid-sales { 
+            display: grid; 
+            grid-template-columns: repeat(6, 1fr); 
+            gap: 20px; 
+        }
+        @media (max-width: 1600px) { .kpi-grid-sales { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 900px) { .kpi-grid-sales { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { .kpi-grid-sales { grid-template-columns: 1fr; } }
+
+        /* RISK CONTROL ROOM (SHRINKAGE GRID) */
+        .kpi-grid-shrink { 
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 20px; 
+            background: linear-gradient(135deg, #fffafb 0%, #fff1f2 100%);
+            padding: 24px;
+            border-radius: var(--radius-xl);
+            border: 1px solid rgba(244, 63, 94, 0.2);
+            box-shadow: inset 0 2px 6px rgba(244, 63, 94, 0.04), var(--shadow-premium);
+            position: relative; overflow: hidden;
+        }
+        .kpi-grid-shrink::before {
+            content: ""; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+            background: linear-gradient(to bottom, #f43f5e, #be123c);
+        }
+        @media (max-width: 1300px) { .kpi-grid-shrink { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { .kpi-grid-shrink { grid-template-columns: 1fr; } }
+
+        .kpi-card {
+            position: relative; background: #ffffff; padding: 22px 24px;
+            border-radius: var(--radius-lg); box-shadow: var(--shadow-premium);
+            border: 1px solid rgba(255, 255, 255, 0.9); display: flex; flex-direction: column;
+            justify-content: space-between; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden; min-height: 155px;
+        }
+        .kpi-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); border-color: rgba(0, 0, 0, 0.08); }
+        
+        .kpi-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+        .kpi-icon-box { width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 20px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        .kpi-label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; }
+        .kpi-value-container { display: flex; align-items: baseline; gap: 8px; }
+        .kpi-main-value { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -1px; color: var(--text-main); line-height: 1.1; }
+
+        /* Card Accent System */
+        .card-sales { border-bottom: 4px solid var(--accent-sales); }
+        .card-sales .kpi-icon-box { background: #eff6ff; color: var(--accent-sales); }
+        .card-sales:hover .kpi-icon-box { background: var(--accent-sales); color: #fff; transform: scale(1.1) rotate(-5deg); }
+
+        .card-discount { border-bottom: 4px solid var(--accent-discount); }
+        .card-discount .kpi-icon-box { background: #f5f3ff; color: var(--accent-discount); }
+        .card-discount:hover .kpi-icon-box { background: var(--accent-discount); color: #fff; transform: scale(1.1) rotate(-5deg); }
+
+        .card-price { border-bottom: 4px solid var(--accent-price); }
+        .card-price .kpi-icon-box { background: #f0fdfa; color: var(--accent-price); }
+        .card-price:hover .kpi-icon-box { background: var(--accent-price); color: #fff; transform: scale(1.1) rotate(-5deg); }
+
+        .card-avg { border-bottom: 4px solid var(--accent-avg); }
+        .card-avg .kpi-icon-box { background: #fffbeb; color: var(--accent-avg); }
+        .card-avg:hover .kpi-icon-box { background: var(--accent-avg); color: #fff; transform: scale(1.1) rotate(-5deg); }
+
+        .card-revenue { border-bottom: 4px solid var(--accent-revenue); }
+        .card-revenue .kpi-icon-box { background: #ecfdf5; color: var(--accent-revenue); }
+        .card-revenue:hover .kpi-icon-box { background: var(--accent-revenue); color: #fff; transform: scale(1.1) rotate(-5deg); }
+
+        .card-qty { border-bottom: 4px solid var(--accent-qty); }
+        .card-qty .kpi-icon-box { background: #fff7ed; color: var(--accent-qty); }
+        .card-qty:hover .kpi-icon-box { background: var(--accent-qty); color: #fff; transform: scale(1.1) rotate(-5deg); }
+
+        .card-shrink { border-bottom: 4px solid var(--accent-shrink); }
+        .card-shrink .kpi-icon-box { background: #fef2f2; color: var(--accent-shrink); }
+        .card-shrink:hover .kpi-icon-box { background: var(--accent-shrink); color: #fff; transform: scale(1.1) rotate(-5deg); }
+
+        .card-pct { border-bottom: 4px solid var(--accent-pct); }
+        .card-pct .kpi-icon-box { background: #f0f9ff; color: var(--accent-pct); }
+        .card-pct:hover .kpi-icon-box { background: var(--accent-pct); color: #fff; transform: scale(1.1) rotate(-5deg); }
+
+        /* --- CHARTS PANELS --- */
+        .chart-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 35px; }
+        @media (max-width: 1200px) { .chart-grid { grid-template-columns: 1fr; } }
+        
+        .chart-panel { 
+            background: #ffffff; padding: 28px; border-radius: var(--radius-xl); 
+            box-shadow: var(--shadow-card); border: 1px solid rgba(255, 255, 255, 0.8);
+            transition: box-shadow 0.3s ease;
+        }
+        .chart-panel:hover { box-shadow: var(--shadow-hover); }
+        .chart-panel h2 { font-size: 17px; font-weight: 800; color: var(--text-main); margin-bottom: 22px; display: flex; align-items: center; gap: 10px; letter-spacing: -0.3px;}
+
+        /* Style tối ưu riêng cho bộ lọc của Chart Phân tích giá */
+        .price-filter-select {
+            padding: 9px 16px; border-radius: 10px; border: 1px solid #ccfbf1; 
+            font-family: 'Inter'; font-size: 13px; font-weight: 700; color: #0d9488; 
+            background: #f0fdfa; outline: none; cursor: pointer; transition: all 0.2s; 
+            box-shadow: var(--shadow-subtle);
+        }
+        .price-filter-select:hover, .price-filter-select:focus {
+            background: #ffffff; border-color: #0d9488; box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+        }
+
+        /* --- HIGH DENSITY EXECUTIVE DATA TABLES --- */
+        .table-panel { 
+            background: #ffffff; border-radius: var(--radius-xl); box-shadow: var(--shadow-card); 
+            overflow: hidden; padding-bottom: 12px; margin-bottom: 35px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+        .table-header-box { 
+            padding: 24px 28px; border-bottom: 1px solid var(--border-light); 
+            display: flex; justify-content: space-between; align-items: center;
+            background: #fafbfc;
+        }
+        .table-header-box h2 { font-size: 17px; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 10px; letter-spacing: -0.3px;}
+        
+        .table-wrapper { max-height: 620px; overflow-y: auto; overflow-x: auto; padding: 0 12px;}
+        table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; }
+        
+        th { 
+            position: sticky; top: 0; z-index: 10; 
+            background: rgba(248, 250, 252, 0.96); backdrop-filter: blur(8px);
+            padding: 14px 10px; font-size: 11px; font-weight: 800; color: var(--text-muted); 
+            text-transform: uppercase; letter-spacing: 0.6px; border-bottom: 2px solid var(--border-focus);
+            line-height: 1.4; vertical-align: middle;
+        }
+        td { 
+            padding: 13px 10px; font-size: 13px; font-weight: 600; color: var(--text-main); 
+            border-bottom: 1px solid var(--border-light); transition: background 0.15s;
+            white-space: nowrap; vertical-align: middle;
+        }
+        tr:last-child td { border-bottom: none; }
+        tbody tr:hover td { background-color: #f8fafc; }
+        
+        /* Alert Top 10 Styling */
+        .highlight-top10 td { background-color: #fff1f2; color: #9f1239; font-weight: 700; }
+        .highlight-top10:hover td { background-color: #ffe4e6; }
+        .highlight-top10 td:first-child { border-left: 4px solid var(--alert-red); }
+
+        /* THÊM 3 DÒNG NÀY CHO TOP SALES */
+        .highlight-top10-success td { background-color: #f0fdf4; color: #14532d; font-weight: 700; }
+        .highlight-top10-success:hover td { background-color: #dcfce7; }
+        .highlight-top10-success td:first-child { border-left: 4px solid #16a34a; }
+
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        
+        /* --- DYNAMIC PIVOT TREE-GRID STYLES --- */
+        .pivot-table th { background: #f8fafc; color: var(--text-muted); font-size: 11px; padding: 14px 10px; position: sticky; top: 0; z-index: 20; border-bottom: 2px solid #cbd5e1; }
+        .pivot-table td { padding: 11px 10px; font-size: 12.5px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
+        .tree-level-0 td { background-color: #f0fdf4; border-bottom: 2px solid var(--brand-primary) !important; font-size: 13.5px; font-weight: 800; color: #14532d; }
+        .tree-level-1 td { background-color: #f8fafc; border-bottom: 1px solid #cbd5e1 !important; font-weight: 700; }
+        .tree-level-2 td { background-color: #ffffff; }
+        .tree-level-3 td { background-color: #fafbfc; }
+        .tree-level-4 td { background-color: #ffffff; }
+        .tree-level-5 td { background-color: #f8fafc; }
+        .tree-level-6 td { background-color: #ffffff; }
+        .tree-level-7 td { background-color: #fafbfc; }
+        .tree-level-8 td { background-color: #ffffff; border-bottom: 1px dashed #e2e8f0; }
+        .tree-btn { color: var(--brand-primary); font-size: 16px; transition: 0.2s; cursor: pointer; opacity: 0.8;}
+        .tree-btn:hover { color: #15803d; transform: scale(1.2); opacity: 1;}
+        .tree-leaf { color: #cbd5e1; font-size: 8px; margin-left: 4px; }
+
+        .footer-copyright {
+            text-align: center; padding: 30px 20px; margin-top: 60px;
+            font-size: 13px; font-weight: 600; color: #64748b; 
+            border-top: 1px solid var(--border-light); letter-spacing: 0.3px;
+            background: #ffffff; border-radius: var(--radius-lg); box-shadow: var(--shadow-subtle);
+        }
+        .footer-copyright span { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .magnarise-text {
+            background: linear-gradient(110deg, #0f172a 0%, #2563eb 45%, #0284c7 55%, #0f172a 100%);
+            background-size: 200% auto; -webkit-background-clip: text; background-clip: text; 
+            -webkit-text-fill-color: transparent; color: transparent; font-weight: 800; 
+            letter-spacing: 0.5px; padding: 0 4px; animation: shine 4s linear infinite;
+        }
+        @keyframes shine { to { background-position: 200% center; } }
+
+        #loading { position: fixed; inset: 0; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; transition: opacity 0.4s ease; }
+        .loader {
+            width: 54px; height: 54px; border: 5px solid #e2e8f0; border-bottom-color: var(--brand-primary); border-radius: 50%;
+            display: inline-block; box-sizing: border-box; animation: rotation 1s linear infinite; margin-bottom: 20px;
+        }
+        @keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .loading-text { font-family: 'Plus Jakarta Sans'; font-size: 20px; font-weight: 800; color: var(--text-main); letter-spacing: -0.5px; }
+        
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body>
+    <div id="loading">
+        <span class="loader"></span>
+        <div class="loading-text">Đang tổng hợp Hệ sinh thái Dữ liệu WINECO...</div>
+    </div>
+
+    <nav class="top-navbar">
+        <div class="brand-logo">
+            <img src="/static/img/logo.jpg" alt="BIOVEGI Logo" class="company-logo">
+            <h1>
+                <span>Executive Dashboard: Sales & Shrinkage</span>
+                <span class="exec-badge">Live Exec-View</span>
+            </h1>
+        </div>
+        <div style="font-size: 13px; font-weight: 700; color: var(--text-muted); display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-shield-halved" style="color: var(--brand-primary);"></i>
+            <span>BOD Executive Portal</span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- FILTER PANEL -->
+        <div class="filter-panel">
+            <div class="panel-heading">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <i class="fa-solid fa-sliders" style="color:var(--brand-primary); font-size: 20px;"></i> 
+                    <span>Bộ Lọc Tác Chiến Đa Chiều</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <button id="btn-toggle-filters" class="btn-toggle" onclick="toggleFilters()">
+                        <i class="fa-solid fa-chevron-up" id="icon-toggle-filters"></i> <span>Thu gọn</span>
+                    </button>
+                    <button id="btn-export" class="btn-export" onclick="exportToCSV()">
+                        <i class="fa-solid fa-file-csv"></i> <span>Xuất CSV</span>
+                    </button>
+                    <button id="btn-reset-filters" class="btn-reset" onclick="resetFilters()">
+                        <i class="fa-solid fa-rotate-right"></i> <span>Làm mới</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="filter-body">
+                <div style="margin-bottom: 12px; font-size: 12px; font-weight: 800; color: var(--brand-primary); text-transform: uppercase; letter-spacing: 0.8px; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-calendar-days"></i> 1. Thời gian & Khu vực
+                </div>
+                <div class="filter-grid" style="margin-bottom: 24px;">
+                    <div class="filter-group"><label>Thời gian (Tháng)</label><div id="sel-month" class="premium-select-box"></div></div>
+                    <div class="filter-group"><label>Vùng / Miền</label><div id="sel-region" class="premium-select-box"></div></div>
+                    <div class="filter-group"><label>Tỉnh / Thành phố</label><div id="sel-province" class="premium-select-box"></div></div>
+                    <div class="filter-group"><label>Mô hình (Model)</label><div id="sel-store-model" class="premium-select-box"></div></div>
+                    <div class="filter-group"><label>Cửa hàng (Store)</label><div id="sel-store" class="premium-select-box"></div></div>
+                    <div class="filter-group"><label>Mã Cửa Hàng (Code)</label><div id="sel-store-code" class="premium-select-box"></div></div>
+                </div>
+
+                <div style="margin-bottom: 12px; font-size: 12px; font-weight: 800; color: var(--alert-red); text-transform: uppercase; letter-spacing: 0.8px; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-layer-group"></i> 2. Cấu trúc Ngành hàng & Sản phẩm
+                </div>
+                <div class="filter-grid">
+                    <div class="filter-group"><label>Thương hiệu (Brand)</label><div id="sel-brand" class="premium-select-box"></div></div>
+                    <div class="filter-group"><label>Nhãn hàng (Brand 2)</label><div id="sel-brand2" class="premium-select-box"></div></div>
+                    <div class="filter-group"><label>Ngành chính (Category - MCH3)</label><div id="sel-category" class="premium-select-box"></div></div>
+                    <div class="filter-group"><label>Ngành hàng (SubCat - MCH4)</label><div id="sel-subcat" class="premium-select-box"></div></div>
+                    <div class="filter-group"><label>Nhóm MC (MCH5)</label><div id="sel-mch5" class="premium-select-box"></div></div>
+                    <div class="filter-group"><label>Nhóm SKU (Group SKU)</label><div id="sel-groupsku" class="premium-select-box"></div></div>
+                    <div class="filter-group"><label>Tên Sản Phẩm (SKU)</label><div id="sel-sku" class="premium-select-box"></div></div>
+                    <div class="filter-group"><label>Mã Sản Phẩm (Article)</label><div id="sel-article" class="premium-select-box"></div></div>
+                    
+                    <div class="filter-group"><label>Tên kế hoạch</label><div id="sel-tenkh" class="premium-select-box"></div></div>
+                    <div class="filter-group"><label>Mã kế hoạch</label><div id="sel-makh" class="premium-select-box"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI GROUP 1: SALES PERFORMANCE -->
+        <div class="kpi-group-container">
+            <div class="kpi-section-title">
+                <i class="fa-solid fa-chart-line" style="color: var(--accent-sales); font-size: 20px;"></i>
+                <span>Hiệu Quả Bán Hàng (Sales Performance)</span>
+            </div>
+            <div class="kpi-grid-sales">
+                <div class="kpi-card card-sales">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Sales Value</span>
+                        <div class="kpi-icon-box"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                    </div>
+                    <div class="kpi-value-container">
+                        <span class="kpi-main-value" id="kpi-sales-value">0</span>
+                    </div>
+                </div>
+                
+                <div class="kpi-card card-revenue">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Revenue (Doanh thu)</span>
+                        <div class="kpi-icon-box"><i class="fa-solid fa-money-bill-trend-up"></i></div>
+                    </div>
+                    <div class="kpi-value-container">
+                        <span class="kpi-main-value" id="kpi-revenue">0</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card card-discount">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Discount (Khuyến Mãi)</span>
+                        <div class="kpi-icon-box"><i class="fa-solid fa-tag"></i></div>
+                    </div>
+                    <div class="kpi-value-container">
+                        <span class="kpi-main-value" id="kpi-discount-value">0</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card card-qty">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Sản Lượng Bán (KG)</span>
+                        <div class="kpi-icon-box"><i class="fa-solid fa-boxes-stacked"></i></div>
+                    </div>
+                    <div class="kpi-value-container">
+                        <span class="kpi-main-value" id="kpi-qty-kg">0</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card card-avg">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Avg Sale / Day (KG/Ngày)</span>
+                        <div class="kpi-icon-box"><i class="fa-solid fa-calendar-check"></i></div>
+                    </div>
+                    <div class="kpi-value-container">
+                        <span class="kpi-main-value" id="kpi-avg-sale-day">0</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card card-price">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Consumer Price (Giá TB/KG)</span>
+                        <div class="kpi-icon-box"><i class="fa-solid fa-coins"></i></div>
+                    </div>
+                    <div class="kpi-value-container">
+                        <span class="kpi-main-value" id="kpi-consumer-price">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI GROUP 2: SHRINKAGE MANAGEMENT (RISK CONTROL ROOM) -->
+        <div class="kpi-group-container">
+            <div class="kpi-section-title">
+                <i class="fa-solid fa-triangle-exclamation" style="color: var(--alert-red); font-size: 20px;"></i>
+                <span>Quản Lý Hỏng Hủy & Kiểm Soát Rủi Ro (Shrinkage & Risk Control)</span>
+            </div>
+            <div class="kpi-grid-shrink">
+                <div class="kpi-card card-shrink">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Giá Trị Hủy (Shrinkage)</span>
+                        <div class="kpi-icon-box"><i class="fa-solid fa-fire-flame-curved"></i></div>
+                    </div>
+                    <div class="kpi-value-container">
+                        <span class="kpi-main-value" id="kpi-shrink-val" style="color: #be123c;">0</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card card-discount" style="border-bottom-color: #d946ef;">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Doanh Thu (Khu Vực Hủy)</span>
+                        <div class="kpi-icon-box" style="background:#fff1f2; color:#d946ef;"><i class="fa-solid fa-store-slash"></i></div>
+                    </div>
+                    <div class="kpi-value-container">
+                        <span class="kpi-main-value" id="kpi-shrink-revenue">0</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card card-pct" style="border-bottom-color: #8b5cf6;">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Tỷ Lệ Hủy / DT Hủy (%)</span>
+                        <div class="kpi-icon-box" style="background:#f5f3ff; color:#8b5cf6;"><i class="fa-solid fa-percent"></i></div>
+                    </div>
+                    <div class="kpi-value-container">
+                        <span class="kpi-main-value" id="kpi-shrink-rev-pct">0.00%</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card card-pct">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Tỷ Lệ Hủy / Tổng DT SO</span>
+                        <div class="kpi-icon-box"><i class="fa-solid fa-scale-balanced"></i></div>
+                    </div>
+                    <div class="kpi-value-container">
+                        <span class="kpi-main-value" id="kpi-shrink-pct">0.00%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-panel">
+                <h2 id="chart-dynamic-title"><i class="fa-solid fa-chart-column" style="color: var(--brand-primary);"></i> Tương quan Doanh thu & Hỏng hủy</h2>
+                <div id="chart-dynamic" style="height: 380px;"></div>
+            </div>
+            <div class="chart-panel">
+                <h2><i class="fa-solid fa-chart-pie" style="color: var(--warning-amber);"></i> Cơ cấu Hỏng hủy (MCH4)</h2>
+                <div id="chart-category" style="height: 380px;"></div>
+            </div>
+        </div>
+
+        <!-- CHARTS SECTION: PHÂN TÍCH GIÁ BÁN TRUNG BÌNH (APPLE-TO-APPLE) -->
+        <div class="chart-grid" style="grid-template-columns: 1fr; margin-bottom: 35px;">
+            <div class="chart-panel" style="border-top: 4px solid #0d9488;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; flex-wrap: wrap; gap: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--border-light);">
+                    
+                    <!-- Cụm bên trái: Tiêu đề + Nhãn bổ trợ Apple-to-Apple -->
+                    <div>
+                        <h2 style="margin-bottom: 6px; font-size: 18px;">
+                            <i class="fa-solid fa-scale-unbalanced-flip" style="color: var(--accent-price);"></i> 
+                            <span>Phân Tích Giá Bán Trung Bình (Avg Consumer Price)</span>
+                        </h2>
+                        <div style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--text-muted); padding-left: 28px;">
+                            <span style="background: #f0fdfa; color: #0d9488; font-weight: 800; padding: 2px 8px; border-radius: 6px; font-size: 11px; border: 1px solid #ccfbf1;">APPLE-TO-APPLE</span>
+                            <span>So sánh chuẩn hóa tương đương điều kiện bán hàng với WINECO</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Cụm bên phải: Lăng kính phân tích -->
+                    <div style="display: flex; align-items: center; gap: 12px; background: #fafbfc; padding: 6px 12px; border-radius: 14px; border: 1px solid var(--border-light);">
+                        <label style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap;">
+                            <i class="fa-solid fa-filter" style="margin-right: 4px;"></i> Phân tích theo:
+                        </label>
+                        <select id="sel-price-dim" class="price-filter-select" onchange="renderCharts()">
+                            <option value="MCH4 - SubCategory">Ngành hàng (SubCat - MCH4)</option>
+                            <option value="MCH5 - MC">Nhóm MC (MCH5)</option>
+                            <option value="Group SKU">Nhóm SKU (Group SKU)</option>
+                        </select>
+                    </div>
+
+                </div>
+                
+                <div id="chart-price-compare" style="min-height: 450px; width: 100%; transition: height 0.3s ease;"></div>
+            </div>
+        </div>
+
+        <div class="table-panel">
+            <!-- THAY THẾ TOÀN BỘ KHỐI TIÊU ĐỀ NÀY -->
+            <div class="table-header-box" style="flex-wrap: wrap; gap: 15px;">
+                <h2><i class="fa-solid fa-trophy" style="color: var(--warning-amber);"></i> Bảng xếp hạng Cửa hàng (Top 10)</h2>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Xếp hạng theo:</label>
+                    <select id="sel-top10-sort" onchange="renderTop10()" style="padding: 9px 16px; border-radius: 10px; border: 1px solid var(--border-light); font-family: 'Inter'; font-size: 13px; font-weight: 700; color: var(--text-main); background: #ffffff; outline: none; cursor: pointer; box-shadow: var(--shadow-subtle);">
+                        <option value="shrink">Top Giá Trị Hủy</option>
+                        <option value="salesVal">Top Sales Value</option>
+                        <option value="shrinkRevPct">Top Hủy/DT HH (%)</option>
+                        <option value="pct">Top Huỷ/DT SO (%)</option>
+                    </select>
+                </div>
+            </div>
+            <!-- KẾT THÚC THAY THẾ -->
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="text-center" style="width: 50px;"># Rank</th>
+                            <th>Khu vực</th>
+                            <th>Tên Cửa Hàng</th>
+                            <th class="text-right">Sales Value</th>
+                            <th class="text-right">Discount</th>
+                            <th class="text-right">Doanh Thu SO</th>
+                            <th class="text-right">Sản Lượng (KG)</th>
+                            <th class="text-right">Giá TB/KG</th>
+                            <th class="text-right">Giá Trị Hủy</th>
+                            <th class="text-right">Doanh Thu HH</th>
+                            <th class="text-center">Hủy/DT HH (%)</th>
+                            <th class="text-center">Huỷ/DT SO (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="top10-tbody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="table-panel">
+            <div class="table-header-box" style="flex-wrap: wrap; gap: 15px;">
+                <h2><i class="fa-solid fa-map-location-dot" style="color: var(--brand-primary);"></i> Cấu trúc Địa lý (Geo Pivot Tree)</h2>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Tầng phân tích chi tiết (Tầng 4):</label>
+                    <select id="sel-pivot-geo" onchange="renderGeoPivotTable()" style="padding: 9px 16px; border-radius: 10px; border: 1px solid var(--border-light); font-family: 'Inter'; font-size: 13px; font-weight: 700; color: var(--brand-primary); background: #f0fdf4; outline: none; cursor: pointer; box-shadow: var(--shadow-subtle);">
+                        <option value="Store by Model">Mô hình (Model)</option>
+                        <option value="Brand">Thương hiệu (Brand)</option>
+                        <option value="Brand 2">Nhãn hàng (Brand 2)</option>
+                        <option value="MCH4 - SubCategory" selected>Ngành hàng (SubCat)</option>
+                        <option value="MCH5 - MC">Nhóm MC (MCH5)</option>
+                        <option value="Group SKU">Nhóm SKU (Group SKU)</option>
+                        <option value="SKU">Tên Sản Phẩm (SKU)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-wrapper" style="max-height: 800px; padding: 0;">
+                <table class="pivot-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 22%; text-align: left; padding-left: 20px;">Cấu trúc Địa lý & Phân lớp</th>
+                            <th class="text-right">Sales Value</th>
+                            <th class="text-center" style="background: #eff6ff; color: var(--accent-sales); border-bottom: 2px solid #bfdbfe;">Con't</th>
+                            <th class="text-right">Discount</th>
+                            <th class="text-right">Giá TB/KG</th>
+                            <th class="text-right">SL / Ngày</th>
+                            <th class="text-right">Doanh Thu SO</th>
+                            <th class="text-right">SL Bán (KG)</th>
+                            <th class="text-right">Giá Trị Hủy</th>
+                            <th class="text-right">Doanh Thu HH</th>
+                            <th class="text-center">Hủy/DT HH (%)</th>
+                            <th class="text-center">Huỷ/DT SO (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pivot-geo-tbody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="table-panel">
+            <div class="table-header-box" style="flex-wrap: wrap; gap: 15px;">
+                <h2><i class="fa-solid fa-network-wired" style="color: var(--accent-discount);"></i> Cấu trúc Sản phẩm (Product Pivot Tree)</h2>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Lăng kính phân tích (Tầng 1):</label>
+                    <select id="sel-pivot-prod" onchange="renderProdPivotTable()" style="padding: 9px 16px; border-radius: 10px; border: 1px solid var(--border-light); font-family: 'Inter'; font-size: 13px; font-weight: 700; color: var(--accent-discount); background: #f5f3ff; outline: none; cursor: pointer; box-shadow: var(--shadow-subtle);">
+                        <option value="ALL">Toàn quốc (Không phân nhóm)</option>
+                        <option value="Region">Vùng / Miền</option>
+                        <option value="Tên tỉnh">Tỉnh / Thành phố</option>
+                        <option value="Store by Model">Mô hình (Model)</option>
+                        <option value="Store">Cửa hàng (Store)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-wrapper" style="max-height: 800px; padding: 0;">
+                <table class="pivot-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%; text-align: left; padding-left: 20px;">Cấu trúc Sản phẩm & Phân lớp</th>
+                            <th class="text-right">Sales Value</th>
+                            <th class="text-center" style="background: #eff6ff; color: var(--accent-sales); border-bottom: 2px solid #bfdbfe;">Con't</th>
+                            <th class="text-right">Discount</th>
+                            <th class="text-right">Giá TB/KG</th>
+                            <th class="text-right">SL / Ngày</th>
+                            <th class="text-right">Doanh Thu SO</th>
+                            <th class="text-right">SL Bán (KG)</th>
+                            <th class="text-right">Giá Trị Hủy</th>
+                            <th class="text-right">Doanh Thu HH</th>
+                            <th class="text-center">Hủy/DT HH (%)</th>
+                            <th class="text-center">Hủy/DT SO (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pivot-prod-tbody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer-copyright">
+        <span>&copy; 2026</span> Designed & Developed by <span class="magnarise-text">Magnarise AI</span>. All Rights Reserved.
+    </div>
+
+    <script>
+        function toggleFilters() {
+            const panel = document.querySelector('.filter-panel');
+            const btnIcon = document.getElementById('icon-toggle-filters');
+            const btnText = document.querySelector('#btn-toggle-filters span');
+            
+            panel.classList.toggle('is-collapsed');
+            
+            if (panel.classList.contains('is-collapsed')) {
+                btnIcon.className = 'fa-solid fa-chevron-down';
+                btnText.textContent = 'Mở rộng';
+            } else {
+                btnIcon.className = 'fa-solid fa-chevron-up';
+                btnText.textContent = 'Thu gọn';
+            }
+        }
+    </script>
+    <script src="/static/js/main.min.js?v=2"></script>
+</body>
+</html>
